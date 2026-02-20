@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Burn Rate</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* Alpine / winter / swiss grid palette */
+      --bg:#070b10;
+      --surface:#0d131b;
+      --surface2:#0b1118;
+      --text:#eef2f6;
+      --muted:#a8b3c2;
+      --hair:#1b2633;
+      --accent:#7aa68a;   /* sage */
+      --accent2:#7f9dbb;  /* ice */
+
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(0,0,0,.22);
+    }
+
+    *{ box-sizing:border-box; }
+    html, body{ height:100%; }
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: var(--text);
+      background:
+        radial-gradient(1100px 800px at 18% -10%, rgba(127,157,187,.12) 0%, rgba(7,11,16,0) 55%),
+        radial-gradient(900px 700px at 92% 10%, rgba(122,166,138,.10) 0%, rgba(7,11,16,0) 60%),
+        linear-gradient(180deg, #070b10 0%, #060a0f 55%, #070b10 100%);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 26px 16px 72px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+
+    .brandRow{
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      min-width: 260px;
+    }
+
+    .markWrap{
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--hair);
+      background: rgba(11,17,24,.75);
+      box-shadow: 0 10px 26px rgba(0,0,0,.18);
+      display:flex; align-items:center; justify-content:center;
+      color: rgba(238,242,246,.92);
+      flex: 0 0 auto;
+    }
+
+    .mark{ width: 28px; height: 28px; filter: drop-shadow(0 0 10px rgba(127,157,187,.10)); }
+
+    h1{
+      margin:0;
+      font-family:"Space Grotesk", ui-sans-serif, system-ui;
+      font-weight:700;
+      letter-spacing:.2px;
+      font-size: clamp(22px, 3.2vw, 30px);
+      line-height: 1.05;
+    }
+
+    .sub{
+      margin: 6px 0 0;
+      color: var(--muted);
+      max-width: 62ch;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    /* Tabs */
+    .tabs{ display:flex; gap:8px; flex-wrap:wrap; }
+    .tabbtn{
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(11,17,24,.85);
+      border: 1px solid var(--hair);
+      color: var(--muted);
+      cursor:pointer;
+      min-height: 44px;
+      font-size: 14px;
+      user-select:none;
+    }
+    .tabbtn.active{
+      background: rgba(127,157,187,.12);
+      color: var(--text);
+      border-color: rgba(127,157,187,.40);
+    }
+
+    /* Layout */
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+      margin-top:18px;
+      align-items:start;
+    }
+    @media (max-width: 920px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: rgba(13,19,27,.92);
+      border: 1px solid var(--hair);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hr{ height:1px; background: var(--hair); margin:16px 0; }
+
+    .note{
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    /* Inputs */
+    .row{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:10px;
+    }
+    @media (max-width: 640px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    label{
+      display:block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+
+    input, select, button, textarea{
+      width:100%;
+      background: rgba(11,17,24,.85);
+      border: 1px solid var(--hair);
+      color: var(--text);
+      padding: 12px 12px;
+      border-radius: var(--radius);
+      outline:none;
+      font-size: 16px; /* iOS zoom fix */
+    }
+
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(127,157,187,.65);
+      box-shadow: 0 0 0 3px rgba(127,157,187,.14);
+    }
+
+    /* Mode pills */
+    .pillrow{ display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:8px; }
+    .pill{
+      cursor:pointer;
+      user-select:none;
+      padding: 11px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hair);
+      background: rgba(11,17,24,.80);
+      color: var(--muted);
+      text-align:center;
+      font-size: 13px;
+      min-height: 44px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .pill.active{
+      color: var(--text);
+      border-color: rgba(122,166,138,.45);
+      background: rgba(122,166,138,.10);
+    }
+
+    /* KPIs */
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+    @media (max-width: 560px){
+      .kpis{ grid-template-columns: 1fr; }
+    }
+
+    .kpi{
+      padding:12px;
+      border-radius: var(--radius);
+      border:1px solid var(--hair);
+      background: rgba(11,17,24,.70);
+    }
+    .kpi .t{ font-size:12px; color: var(--muted); }
+    .kpi .v{ font-size: clamp(20px, 4.2vw, 26px); margin-top:4px; font-weight:900; }
+
+    /* Buttons */
+    .btn{
+      margin-top:10px;
+      cursor:pointer;
+      font-weight:800;
+      background: linear-gradient(180deg, rgba(122,166,138,.14), rgba(11,17,24,.92));
+      border: 1px solid rgba(122,166,138,.22);
+      min-height:44px;
+    }
+    .btn:hover{ filter: brightness(1.05); }
+    .btn.secondary{
+      background: rgba(11,17,24,.85);
+      border: 1px solid var(--hair);
+      font-weight: 750;
+    }
+
+    /* Canvas */
+    canvas{
+      width:100%;
+      height:auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--hair);
+      background: rgba(11,17,24,.70);
+      display:block;
+    }
+
+    .hidden{ display:none !important; }
+
+    .list{ margin:0; padding-left: 18px; color: var(--muted); line-height:1.4; }
+
+    /* Log list */
+    .loghdr{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .logtotals{ color: var(--muted); font-size: 12px; }
+
+    .loglist{
+      margin-top:10px;
+      border: 1px solid var(--hair);
+      border-radius: var(--radius);
+      overflow:hidden;
+      background: rgba(11,17,24,.40);
+    }
+
+    .logrow{
+      display:grid;
+      grid-template-columns: 1.3fr .8fr .7fr .6fr;
+      gap:8px;
+      padding: 10px 12px;
+      align-items:center;
+      border-top: 1px solid var(--hair);
+    }
+    .logrow:first-child{ border-top: 0; }
+    .logrow .muted{ color: var(--muted); font-size:12px; }
+    .logrow .amt{ font-weight: 900; }
+
+    .logrow button{
+      width:100%;
+      padding: 10px 10px;
+      border-radius: 12px;
+      background: rgba(11,17,24,.85);
+      border: 1px solid var(--hair);
+      cursor:pointer;
+      min-height: 40px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .logrow button:hover{ filter: brightness(1.05); }
+
+    @media (max-width: 720px){
+      .logrow{ grid-template-columns: 1fr 1fr; }
+      .logrow .remove{ grid-column: span 2; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brandRow">
+        <div class="markWrap" aria-hidden="true" title="Burn Rate">
+          <svg class="mark" viewBox="0 0 64 64" role="img" aria-label="Mountain mark" focusable="false">
+            <path fill="currentColor" d="M6 52L26 18l8 14 6-10L58 52H6z"/>
+            <path fill="rgba(238,242,246,.22)" d="M26 18l8 14-7 12-7-12 6-14z"/>
+            <path fill="rgba(127,157,187,.22)" d="M40 22l18 30H44l-7-12 3-6z"/>
+          </svg>
+        </div>
+
+        <div class="brand">
+          <h1>Burn Rate</h1>
+          <p class="sub">A quiet index for recurring costs. Simple inputs, honest totals.</p>
+        </div>
+      </div>
+
+      <div class="tabs" id="tabs">
+        <button class="tabbtn active" data-tab="calc">Calculator</button>
+        <button class="tabbtn" data-tab="log">Spend Log</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- CALC LEFT -->
+      <div class="card" id="calcCard">
+        <div class="pillrow" id="modeRow">
+          <div class="pill active" data-mode="chill">Chill</div>
+          <div class="pill" data-mode="brutal">Brutal</div>
+          <div class="pill" data-mode="denial">Denial</div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <div>
+            <label>Units per week</label>
+            <input id="gPerWeek" type="number" min="0" step="0.1" value="3" />
+          </div>
+          <div>
+            <label>Cost per unit ($)</label>
+            <input id="costPerGram" type="number" min="0" step="0.01" value="10" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <div>
+            <label>Extra items (per month)</label>
+            <input id="cartsPerMonth" type="number" min="0" step="1" value="2" />
+          </div>
+          <div>
+            <label>Cost per extra item ($)</label>
+            <input id="costPerCart" type="number" min="0" step="0.01" value="35" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <div>
+            <label>Travel/fees per run ($) (optional)</label>
+            <input id="rideCost" type="number" min="0" step="0.01" value="0" />
+          </div>
+          <div>
+            <label>Runs per month (optional)</label>
+            <input id="runsPerMonth" type="number" min="0" step="1" value="0" />
+          </div>
+        </div>
+
+        <button class="btn" id="randomize">Adjust assumptions</button>
+
+        <p class="note" style="margin-top:10px;">
+          Local-only. No accounts. No syncing. Fast.
+        </p>
+      </div>
+
+      <!-- RESULTS RIGHT -->
+      <div class="card" id="resultsCard">
+        <div class="kpis">
+          <div class="kpi"><div class="t">Weekly</div><div class="v" id="weekly">$0</div></div>
+          <div class="kpi"><div class="t">Monthly</div><div class="v" id="monthly">$0</div></div>
+          <div class="kpi"><div class="t">Yearly</div><div class="v" id="yearly">$0</div></div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div id="breakdown" class="note"></div>
+
+        <div class="hr"></div>
+
+        <div class="note" style="margin-bottom:8px;">Share card</div>
+        <canvas id="card" width="900" height="520"></canvas>
+
+        <div class="row" style="margin-top:10px;">
+          <div>
+            <button class="btn" id="download">Download card</button>
+          </div>
+          <div>
+            <button class="btn secondary" id="copySummary">Copy summary</button>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="note">Comparable swaps</div>
+        <ul class="list" id="comparisons"></ul>
+      </div>
+
+      <!-- LOG TAB -->
+      <div class="card hidden" id="logCard" style="grid-column: 1 / -1;">
+        <div class="loghdr">
+          <div>
+            <div style="font-family:'Space Grotesk', ui-sans-serif, system-ui; font-weight:700; font-size: 20px;">Spend Log</div>
+            <div class="note" style="margin-top:6px;">Track what you actually spent. Stored locally.</div>
+          </div>
+          <div class="logtotals" id="logTotals">This month: $0 • Last 30 days: $0 • All time: $0</div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <div>
+            <label>What was it?</label>
+            <input id="logLabel" placeholder="ex: groceries, subscription, ride" />
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="logCategory">
+              <option value="recurring">Recurring</option>
+              <option value="oneoff">One-off</option>
+              <option value="transport">Transport</option>
+              <option value="food">Food</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <div>
+            <label>Amount ($)</label>
+            <input id="logAmount" type="number" min="0" step="0.01" placeholder="ex: 62.50" />
+          </div>
+          <div>
+            <label>Date</label>
+            <input id="logDate" type="date" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <div>
+            <label>Optional note</label>
+            <input id="logNote" placeholder="ex: deal day, impulse buy" />
+          </div>
+          <div>
+            <label>&nbsp;</label>
+            <button class="btn" id="addLog">Add entry</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <div>
+            <button class="btn secondary" id="clearLog">Clear all entries</button>
+          </div>
+          <div>
+            <button class="btn secondary" id="exportLog">Export JSON</button>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="note" style="margin-bottom:8px;">Entries</div>
+        <div class="loglist" id="logList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // ---------------------------
+    // Persistence (localStorage)
+    // ---------------------------
+    const LS_KEYS = {
+      calc: "burnrate_calc_fast_v1",
+      mode: "burnrate_mode_fast_v1",
+      log:  "burnrate_log_fast_v1"
+    };
+
+    function loadJSON(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+      catch { return fallback; }
+    }
+    function saveJSON(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
+
+    // ---------------------------
+    // State
+    // ---------------------------
+    const state = {
+      mode: loadJSON(LS_KEYS.mode, "chill"),
+      log: loadJSON(LS_KEYS.log, [])
+    };
+
+    const calcDefaults = {
+      gPerWeek: 3,
+      costPerGram: 10,
+      cartsPerMonth: 2,
+      costPerCart: 35,
+      rideCost: 0,
+      runsPerMonth: 0
+    };
+    const calcSaved = loadJSON(LS_KEYS.calc, calcDefaults);
+
+    // ---------------------------
+    // Helpers
+    // ---------------------------
+    const fmt = (n) => {
+      const v = Math.max(0, Number(n || 0));
+      return v.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+    };
+    const fmt2 = (n) => {
+      const v = Math.max(0, Number(n || 0));
+      return v.toLocaleString(undefined, { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+
+    function todayISO() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,"0");
+      const dd = String(d.getDate()).padStart(2,"0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+    }
+
+    function daysBetween(a, b) {
+      const ms = 24*60*60*1000;
+      return Math.floor((b - a) / ms);
+    }
+
+    const applyMode = (n) => {
+      const x = Number(n || 0);
+      if (state.mode === "chill") return x;
+      if (state.mode === "denial") return x * 0.82;
+      return x; // brutal = truth
+    };
+
+    // ---------------------------
+    // Calculator
+    // ---------------------------
+    function getCalc() {
+      const gPerWeek = Number($("gPerWeek").value || 0);
+      const costPerGram = Number($("costPerGram").value || 0);
+      const extrasPerMonth = Number($("cartsPerMonth").value || 0);
+      const costPerExtra = Number($("costPerCart").value || 0);
+      const travelCost = Number($("rideCost").value || 0);
+      const runsPerMonth = Number($("runsPerMonth").value || 0);
+
+      saveJSON(LS_KEYS.calc, { gPerWeek, costPerGram, cartsPerMonth: extrasPerMonth, costPerCart: costPerExtra, rideCost: travelCost, runsPerMonth });
+
+      const baseWeekly = gPerWeek * costPerGram;
+      const extrasMonthly = extrasPerMonth * costPerExtra;
+      const travelMonthly = travelCost * runsPerMonth;
+
+      const weekly = baseWeekly + (extrasMonthly / 4.345);
+      const monthly = (baseWeekly * 4.345) + extrasMonthly + travelMonthly;
+      const yearly = monthly * 12;
+
+      const weeklyAdj = applyMode(weekly);
+      const monthlyAdj = applyMode(monthly);
+      const yearlyAdj = applyMode(yearly);
+
+      const baseMonthly = baseWeekly * 4.345;
+
+      return { weeklyAdj, monthlyAdj, yearlyAdj, baseMonthly, extrasMonthly, travelMonthly };
+    }
+
+    function renderComparisons(yearly) {
+      const items = [
+        { label: "a solid winter jacket", cost: 250 },
+        { label: "a used iPad (creative tool era)", cost: 450 },
+        { label: "a weekend cabin trip", cost: 600 },
+        { label: "a year of streaming", cost: 240 },
+        { label: "a small credit card payoff", cost: 800 },
+        { label: "a used bike + lock", cost: 350 },
+      ];
+      items.sort((a,b)=>Math.abs(a.cost-yearly)-Math.abs(b.cost-yearly));
+      const pick = items.slice(0,3);
+
+      const ul = $("comparisons");
+      ul.innerHTML = "";
+      pick.forEach(p => {
+        const li = document.createElement("li");
+        const count = yearly / p.cost;
+        li.textContent = `${(count >= 1 ? count.toFixed(1) + "× " : "")}${p.label}`;
+        ul.appendChild(li);
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+      const min = Math.min(w, h);
+      if (r > min/2) r = min/2;
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.arcTo(x+w, y, x+w, y+h, r);
+      ctx.arcTo(x+w, y+h, x, y+h, r);
+      ctx.arcTo(x, y+h, x, y, r);
+      ctx.arcTo(x, y, x+w, y, r);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function renderCard({ weekly, monthly, yearly, baseMonthly, extrasMonthly, travelMonthly }) {
+      const c = $("card");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0,0,c.width,c.height);
+
+      // background
+      ctx.fillStyle = "#0b1118";
+      ctx.fillRect(0,0,c.width,c.height);
+
+      const g = ctx.createRadialGradient(160, 60, 20, 260, 120, 700);
+      g.addColorStop(0, "rgba(127,157,187,.18)");
+      g.addColorStop(1, "rgba(11,17,24,1)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0,0,c.width,c.height);
+
+      // title
+      ctx.fillStyle = "#eef2f6";
+      ctx.font = "800 44px ui-sans-serif, system-ui";
+      ctx.fillText("Burn Rate", 56, 88);
+
+      ctx.fillStyle = "#a8b3c2";
+      ctx.font = "600 18px ui-sans-serif, system-ui";
+      const subtitle =
+        state.mode === "brutal" ? "Brutal mode: straight numbers." :
+        state.mode === "denial" ? "Denial mode: gentle math." :
+        "Chill mode: clear totals.";
+      ctx.fillText(subtitle, 56, 118);
+
+      // KPI boxes
+      const boxes = [
+        { x:56, y:160, w:260, h:132, label:"Weekly", value: fmt(weekly) },
+        { x:330, y:160, w:260, h:132, label:"Monthly", value: fmt(monthly) },
+        { x:604, y:160, w:260, h:132, label:"Yearly", value: fmt(yearly) },
+      ];
+
+      boxes.forEach(b=>{
+        ctx.fillStyle = "rgba(11,17,24,.92)";
+        ctx.strokeStyle = "rgba(27,38,51,1)";
+        roundRect(ctx, b.x, b.y, b.w, b.h, 16, true, true);
+
+        ctx.fillStyle = "#a8b3c2";
+        ctx.font = "800 16px ui-sans-serif, system-ui";
+        ctx.fillText(b.label, b.x+16, b.y+34);
+
+        ctx.fillStyle = "#eef2f6";
+        ctx.font = "900 32px ui-sans-serif, system-ui";
+        ctx.fillText(b.value, b.x+16, b.y+80);
+      });
+
+      // breakdown
+      ctx.fillStyle = "#a8b3c2";
+      ctx.font = "800 16px ui-sans-serif, system-ui";
+      ctx.fillText("Monthly composition", 56, 340);
+
+      const lines = [
+        `Base: ${fmt(baseMonthly)}`,
+        `Extras: ${fmt(extrasMonthly)}`,
+        `Travel/Fees: ${fmt(travelMonthly)}`
+      ];
+
+      ctx.fillStyle = "#eef2f6";
+      ctx.font = "900 20px ui-sans-serif, system-ui";
+      lines.forEach((t,i)=> ctx.fillText(t, 56, 372 + i*32));
+
+      // footer
+      ctx.fillStyle = "#7f9dbb";
+      ctx.font = "600 14px ui-sans-serif, system-ui";
+      ctx.fillText(new Date().toLocaleDateString(), 780, 484);
+    }
+
+    function compute() {
+      const { weeklyAdj, monthlyAdj, yearlyAdj, baseMonthly, extrasMonthly, travelMonthly } = getCalc();
+
+      $("weekly").textContent = fmt(weeklyAdj);
+      $("monthly").textContent = fmt(monthlyAdj);
+      $("yearly").textContent = fmt(yearlyAdj);
+
+      $("breakdown").textContent =
+        `Monthly composition: base ${fmt(baseMonthly)} • extras ${fmt(extrasMonthly)} • travel/fees ${fmt(travelMonthly)}.`;
+
+      renderComparisons(yearlyAdj);
+      renderCard({
+        weekly: weeklyAdj,
+        monthly: monthlyAdj,
+        yearly: yearlyAdj,
+        baseMonthly,
+        extrasMonthly,
+        travelMonthly
+      });
+    }
+
+    // ---------------------------
+    // Log (local)
+    // ---------------------------
+    function normalizeLogEntry(entry) {
+      return {
+        id: entry.id ?? (crypto.randomUUID?.() ?? String(Date.now() + Math.random())),
+        label: (entry.label ?? "").trim() || "Spend",
+        category: entry.category ?? "other",
+        amount: Math.max(0, Number(entry.amount ?? 0)),
+        date: entry.date ?? todayISO(),
+        note: (entry.note ?? "").trim()
+      };
+    }
+
+    function addLogEntry(entry) {
+      const e = normalizeLogEntry(entry);
+      state.log.unshift(e);
+      saveJSON(LS_KEYS.log, state.log);
+      renderLog();
+    }
+
+    function removeLogEntry(id) {
+      state.log = state.log.filter(e => e.id !== id);
+      saveJSON(LS_KEYS.log, state.log);
+      renderLog();
+    }
+
+    function clearLog() {
+      state.log = [];
+      saveJSON(LS_KEYS.log, state.log);
+      renderLog();
+    }
+
+    function calcLogTotals() {
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      let all = 0, last30 = 0, thisMonth = 0;
+
+      for (const e of state.log) {
+        const amt = Math.max(0, Number(e.amount || 0));
+        all += amt;
+
+        const d = new Date((e.date || todayISO()) + "T00:00:00");
+        const age = daysBetween(d, now);
+        if (age <= 30) last30 += amt;
+        if (d >= monthStart) thisMonth += amt;
+      }
+      return { all, last30, thisMonth };
+    }
+
+    function renderLog() {
+      const list = $("logList");
+      list.innerHTML = "";
+
+      const { all, last30, thisMonth } = calcLogTotals();
+      $("logTotals").textContent =
+        `This month: ${fmt(thisMonth)} • Last 30 days: ${fmt(last30)} • All time: ${fmt(all)}`;
+
+      if (state.log.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.padding = "14px 12px";
+        empty.style.color = "var(--muted)";
+        empty.textContent = "No entries yet.";
+        list.appendChild(empty);
+        return;
+      }
+
+      state.log.forEach(e => {
+        const row = document.createElement("div");
+        row.className = "logrow";
+
+        const left = document.createElement("div");
+        left.innerHTML = `<div style="font-weight:900;">${escapeHTML(e.label)}</div>
+                          <div class="muted">${escapeHTML(e.note || e.category)}</div>`;
+
+        const date = document.createElement("div");
+        date.innerHTML = `<div style="font-weight:800;">${escapeHTML(e.date)}</div>
+                          <div class="muted">date</div>`;
+
+        const amt = document.createElement("div");
+        amt.innerHTML = `<div class="amt">${fmt2(e.amount)}</div>
+                         <div class="muted">amount</div>`;
+
+        const rm = document.createElement("div");
+        rm.className = "remove";
+        const btn = document.createElement("button");
+        btn.textContent = "Remove";
+        btn.addEventListener("click", () => removeLogEntry(e.id));
+        rm.appendChild(btn);
+
+        row.appendChild(left);
+        row.appendChild(date);
+        row.appendChild(amt);
+        row.appendChild(rm);
+        list.appendChild(row);
+      });
+    }
+
+    // ---------------------------
+    // Tabs
+    // ---------------------------
+    function setTab(tab) {
+      const isCalc = tab === "calc";
+      const isLog  = tab === "log";
+
+      $("calcCard").classList.toggle("hidden", !isCalc);
+      $("resultsCard").classList.toggle("hidden", !isCalc);
+      $("logCard").classList.toggle("hidden", !isLog);
+
+      document.querySelectorAll(".tabbtn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+
+      if (isLog) renderLog();
+    }
+
+    // ---------------------------
+    // Copy + Download
+    // ---------------------------
+    function copyText(text) {
+      if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      return Promise.resolve();
+    }
+
+    // ---------------------------
+    // Boot
+    // ---------------------------
+    function boot() {
+      // restore calc fields
+      $("gPerWeek").value = calcSaved.gPerWeek ?? calcDefaults.gPerWeek;
+      $("costPerGram").value = calcSaved.costPerGram ?? calcDefaults.costPerGram;
+      $("cartsPerMonth").value = calcSaved.cartsPerMonth ?? calcDefaults.cartsPerMonth;
+      $("costPerCart").value = calcSaved.costPerCart ?? calcDefaults.costPerCart;
+      $("rideCost").value = calcSaved.rideCost ?? calcDefaults.rideCost;
+      $("runsPerMonth").value = calcSaved.runsPerMonth ?? calcDefaults.runsPerMonth;
+
+      // default date
+      $("logDate").value = todayISO();
+
+      // restore mode UI
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      const active = document.querySelector('.pill[data-mode="' + state.mode + '"]') ||
+                     document.querySelector('.pill[data-mode="chill"]');
+      if (active) active.classList.add("active");
+
+      // input listeners
+      ["gPerWeek","costPerGram","cartsPerMonth","costPerCart","rideCost","runsPerMonth"].forEach(id => {
+        $(id).addEventListener("input", compute);
+      });
+
+      // mode click
+      $("modeRow").addEventListener("click", (e) => {
+        const pill = e.target.closest(".pill");
+        if (!pill) return;
+        document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        state.mode = pill.dataset.mode;
+        saveJSON(LS_KEYS.mode, state.mode);
+        compute();
+      });
+
+      // tabs
+      $("tabs").addEventListener("click", (e) => {
+        const btn = e.target.closest(".tabbtn");
+        if (!btn) return;
+        setTab(btn.dataset.tab);
+      });
+
+      // randomize
+      $("randomize").addEventListener("click", () => {
+        const bump = (v, pct) => Math.max(0, +(v * (1 + pct)).toFixed(2));
+        $("rideCost").value = bump(Number($("rideCost").value || 0) || 8, 0.15);
+        $("runsPerMonth").value = Math.max(Number($("runsPerMonth").value || 0) || 3, 3);
+        compute();
+      });
+
+      // download card
+      $("download").addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.download = "burn-rate.png";
+        a.href = $("card").toDataURL("image/png");
+        a.click();
+      });
+
+      // copy summary
+      $("copySummary").addEventListener("click", async () => {
+        const { weeklyAdj, monthlyAdj, yearlyAdj } = getCalc();
+        const text = `Burn Rate — Weekly ${fmt(weeklyAdj)} • Monthly ${fmt(monthlyAdj)} • Yearly ${fmt(yearlyAdj)} (${state.mode} mode)`;
+        await copyText(text);
+        $("copySummary").textContent = "Copied ✓";
+        setTimeout(()=> $("copySummary").textContent = "Copy summary", 900);
+      });
+
+      // log actions
+      $("addLog").addEventListener("click", () => {
+        const label = $("logLabel").value;
+        const category = $("logCategory").value;
+        const amount = Number($("logAmount").value || 0);
+        const date = $("logDate").value || todayISO();
+        const note = $("logNote").value;
+
+        if (!amount || amount <= 0) { alert("Enter an amount greater than 0."); return; }
+
+        addLogEntry({ label, category, amount, date, note });
+
+        $("logLabel").value = "";
+        $("logAmount").value = "";
+        $("logNote").value = "";
+        $("logCategory").value = "recurring";
+      });
+
+      $("clearLog").addEventListener("click", () => {
+        if (confirm("Clear all log entries?")) clearLog();
+      });
+
+      $("exportLog").addEventListener("click", () => {
+        const data = JSON.stringify(state.log, null, 2);
+        const blob = new Blob([data], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "burn-rate-log.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // initial
+      compute();
+      setTab("calc");
+    }
+
+    boot();
+  </script>
+</body>
+</html>
